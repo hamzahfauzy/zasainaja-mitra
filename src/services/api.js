@@ -337,7 +337,7 @@ export const api = {
   tasks: () => request("GET", "/partner/tasks"),
   task: (id) => request("GET", `/partner/tasks/${id}`),
   createTask: (d) => request("POST", "/partner/tasks/offers", d),
-  startTask: (id) => request("POST", `/partner/tasks/${id}/start`),
+  startTask: (id) => request("PATCH", `/partner/tasks/${id}/start`),
   requestCompletion: (id) =>
     request("POST", `/partner/tasks/${id}/completion-request`),
   reviews: () => request("GET", "/reviews"),
