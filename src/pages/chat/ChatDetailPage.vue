@@ -1,0 +1,34 @@
+<template>
+  <div class="flex h-[calc(100dvh-9rem)] flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft">
+    <div class="border-b border-slate-100 p-3"><p class="font-bold">{{conversation?.customer_name || 'Percakapan'}}</p><p class="text-[11px] text-slate-400">Chat pelanggan</p></div>
+    <div ref="list" class="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3">
+      <div v-for="m in messages" :key="m.id" class="flex" :class="m.sender==='partner'?'justify-end':'justify-start'"><div class="max-w-[82%] rounded-2xl px-3 py-2 text-sm" :class="m.sender==='partner'?'rounded-br-sm bg-blue-600 text-white':'rounded-bl-sm bg-white text-slate-700 shadow-sm'"><p>{{m.text}}</p><p class="mt-1 text-right text-[9px]" :class="m.sender==='partner'?'text-blue-100':'text-slate-400'">{{m.time}}</p></div></div>
+    </div>
+    <form class="flex items-center gap-2 border-t border-slate-100 p-3" @submit.prevent="send"><input v-model="message" class="field !rounded-full" placeholder="Tulis pesan..." required/><button class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white"><Send :size="18"/></button></form>
+    <button @click="offer=true" class="flex items-center justify-center gap-2 border-t border-blue-100 bg-blue-50 py-3 text-xs font-bold text-blue-700"><FilePlus2 :size="16"/> Buat Penawaran Pekerjaan</button>
+  </div>
+  <div v-if="offer" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 sm:items-center sm:p-4" @click.self="offer=false">
+    <form class="w-full max-w-lg space-y-3 rounded-t-3xl bg-white p-5 pb-8 sm:rounded-3xl" @submit.prevent="createOffer">
+      <div class="flex justify-between"><h3 class="text-lg font-bold">Penawaran Pekerjaan</h3><button type="button" @click="offer=false"><X/></button></div>
+      <div><label class="label">Jasa/Layanan</label><select v-model="form.service_id" class="field" required><option value="">Pilih layanan</option><option v-for="s in services" :key="s.id" :value="s.id">{{s.name}}</option></select></div>
+      <div><label class="label">Deskripsi pekerjaan</label><textarea v-model="form.description" class="field min-h-20" required/></div>
+      <div class="grid grid-cols-2 gap-2"><div><label class="label">Tanggal mulai</label><input v-model="form.start_date" type="date" class="field" required/></div><div><label class="label">Estimasi selesai</label><input v-model="form.estimated_end_date" type="date" class="field" required/></div></div>
+      <div><label class="label">Biaya pekerjaan (Rp)</label><input v-model.number="form.price" type="number" min="0" class="field" required/></div>
+      <div><label class="label">Catatan (opsional)</label><textarea v-model="form.notes" class="field min-h-16"/></div>
+      <p v-if="error" class="text-sm text-rose-600">{{error}}</p><button class="btn-primary" :disabled="saving">{{saving?'Mengirim...':'Kirim Penawaran ke Pelanggan'}}</button>
+      <p class="text-center text-[10px] text-slate-400">Pekerjaan baru disepakati setelah pelanggan menyetujui penawaran.</p>
+    </form>
+  </div>
+</template>
+<script setup>
+import { onMounted, ref, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Send, FilePlus2, X } from 'lucide-vue-next'
+import { api, unwrap } from '../../services/api'
+const route=useRoute(),router=useRouter(),conversation=ref(null),messages=ref([]),services=ref([]),message=ref(''),list=ref(null),offer=ref(false),saving=ref(false),error=ref('')
+const form=ref({service_id:'',description:'',start_date:'',estimated_end_date:'',price:'',notes:''})
+async function load(){try{const r=unwrap(await api.conversation(route.params.id));conversation.value=r.conversation;messages.value=r.messages||[];services.value=unwrap(await api.services());await nextTick();if(list.value)list.value.scrollTop=list.value.scrollHeight}catch(e){error.value=e.message}}
+async function send(){if(!message.value.trim())return;const value=message.value;message.value='';await api.sendMessage(route.params.id,{message:value});messages.value.push({id:Date.now(),sender:'partner',text:value,time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});await nextTick();if(list.value)list.value.scrollTop=list.value.scrollHeight}
+async function createOffer(){if(form.value.estimated_end_date<form.value.start_date){error.value='Tanggal selesai tidak boleh sebelum tanggal mulai.';return}saving.value=true;error.value='';try{await api.createTask({...form.value,conversation_id:Number(route.params.id),price:Number(form.value.price)});offer.value=false;alert('Penawaran berhasil dikirim. Menunggu persetujuan pelanggan.');router.push('/tasks')}catch(e){error.value=e.response?.data?.message||e.message}finally{saving.value=false}}
+onMounted(load)
+</script>

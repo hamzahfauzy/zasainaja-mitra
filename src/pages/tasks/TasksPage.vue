@@ -1,0 +1,19 @@
+<template>
+  <div class="space-y-4"><div><h2 class="section-title">Pekerjaan</h2><p class="text-xs text-slate-500">Pantau penawaran dan progres pekerjaan.</p></div>
+    <div class="flex gap-2 overflow-x-auto pb-1"><button v-for="f in filters" :key="f.value" @click="filter=f.value" class="shrink-0 rounded-full px-3 py-2 text-xs font-semibold" :class="filter===f.value?'bg-blue-600 text-white':'bg-white text-slate-500'">{{f.label}}</button></div>
+    <div v-if="!filtered.length" class="empty-state">Tidak ada pekerjaan pada kategori ini.</div>
+    <button v-for="t in filtered" :key="t.id" @click="$router.push(`/tasks/${t.id}`)" class="w-full rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-soft">
+      <div class="flex items-start justify-between gap-2"><div><p class="text-[10px] text-slate-400">#{{t.id}} · {{t.customer_name}}</p><h3 class="mt-1 font-bold">{{t.title || t.description}}</h3></div><StatusBadge :status="t.status"/></div>
+      <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span class="text-xs text-slate-500">{{t.start_date}} – {{t.estimated_end_date}}</span><b class="text-sm text-slate-800">{{money(t.price)}}</b></div>
+    </button>
+  </div>
+</template>
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { api, unwrap } from '../../services/api'
+import StatusBadge from '../../components/StatusBadge.vue'
+const items=ref([]),filter=ref('all'),filters=[{label:'Semua',value:'all'},{label:'Menunggu',value:'pending_approval'},{label:'Disetujui',value:'approved'},{label:'Dikerjakan',value:'in_progress'},{label:'Konfirmasi',value:'completion_requested'},{label:'Selesai',value:'completed'}]
+const filtered=computed(()=>filter.value==='all'?items.value:items.value.filter(x=>x.status===filter.value))
+const money=v=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(v||0)
+onMounted(async()=>{try{items.value=unwrap(await api.tasks())}catch(e){}})
+</script>
