@@ -27,7 +27,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { api, unwrap } from '../../services/api'
 import StatusBadge from '../../components/StatusBadge.vue'
-const items = ref([]), filter = ref('all'), filters = [{ label: 'Semua', value: 'all' }, { label: 'Menunggu', value: 'pending_approval' }, { label: 'Disetujui', value: 'approved' }, { label: 'Dikerjakan', value: 'in_progress' }, { label: 'Konfirmasi', value: 'completion_requested' }, { label: 'Selesai', value: 'completed' }]
+const items = ref([]), filter = ref('all'), filters = [{ label: 'Semua', value: 'all' }, { label: 'Menunggu', value: 'PENDING_CUSTOMER' }, { label: 'Disetujui', value: 'ACCEPTED' }, { label: 'Dikerjakan', value: 'IN_PROGRESS' }, { label: 'Konfirmasi', value: 'COMPLETION_REQUESTED' }, { label: 'Selesai', value: 'COMPLETED' }]
 const filtered = computed(() => filter.value === 'all' ? items.value : items.value.filter(x => x.status === filter.value))
 const money = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v || 0)
 const formatDate = value => value
