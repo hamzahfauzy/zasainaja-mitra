@@ -52,6 +52,7 @@
               : 'rounded-bl-sm bg-white text-slate-700 shadow-sm'
           "
         >
+          <img :src="m.image_url || m.image" alt="" v-if="m.image_url || m.image">
           <p>{{ m.message }}</p>
           <p
             class="mt-1 text-right text-[9px]"
@@ -62,10 +63,27 @@
         </div>
       </div>
     </div>
+    <div
+      class="border-t bg-white p-3"
+      v-if="imageName"
+    >
+      <div class="text-[11px] text-brand-700">
+        Lampiran: {{ imageName }}
+      </div>
+    </div>
     <form
       class="flex items-center gap-2 border-t border-slate-100 p-3"
       @submit.prevent="send"
     >
+      <label
+          class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-slate-100 text-slate-600"
+        >
+          <Paperclip :size="18" /><input
+            type="file"
+            accept="image/*"
+            class="hidden"
+            @change="pick"
+          /> </label>
       <input
         v-model="message"
         class="field !rounded-full"
@@ -157,7 +175,7 @@
 <script setup>
 import { onMounted, ref, nextTick } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Send, FilePlus2, X, ArrowLeft } from "lucide-vue-next";
+import { Send, FilePlus2, X, ArrowLeft, Paperclip } from "lucide-vue-next";
 import { api, unwrap } from "../../services/api";
 const route = useRoute(),
   router = useRouter(),
@@ -165,6 +183,8 @@ const route = useRoute(),
   messages = ref([]),
   services = ref([]),
   message = ref(""),
+  image = ref(null),
+  imageName = ref(""),
   list = ref(null),
   offer = ref(false),
   saving = ref(false),
@@ -200,16 +220,28 @@ function formatDateTime(_date) {
 
   return `${year}-${month}-${day} ${hours}:${minutes}`;
 }
-
+function pick(e) {
+  image.value = e.target.files?.[0] || null;
+  imageName.value = image.value?.name || "";
+}
 async function send() {
   if (!message.value.trim()) return;
   const value = message.value;
   message.value = "";
-  await api.sendMessage(route.params.id, { message: value });
+  let payload;
+  if (image.value) {
+    payload = new FormData();
+    payload.append("message", value);
+    payload.append("image", image.value);
+  } else payload = { message: value };
+  await api.sendMessage(route.params.id, payload);
+  image.value = null;
+  imageName.value = "";
   messages.value.push({
     id: Date.now(),
     sender: "me",
     message: value,
+    image: image.value,
     created_at: Date.now(),
   });
   await nextTick();
