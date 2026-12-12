@@ -49,13 +49,6 @@
       >
         Mulai Pekerjaan
       </button>
-      <button
-        v-else-if="task.status === 'IN_PROGRESS'"
-        @click="action('complete')"
-        class="btn-primary mt-4"
-      >
-        Ajukan Penyelesaian
-      </button>
       <p
         v-else-if="task.status === 'PENDING_APPROVAL'"
         class="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-700"
