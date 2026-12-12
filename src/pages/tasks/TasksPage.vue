@@ -18,7 +18,7 @@
         <StatusBadge :status="t.status" />
       </div>
       <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span
-          class="text-xs text-slate-500">{{ formatDate(t.started_at) }} – {{ formatDate(t.expected_completion_at)
+          class="text-xs text-slate-500">{{ formatDate(t.scheduled_at) }} – {{ formatDate(t.expected_completion_at)
           }}</span><b class="text-sm text-brand-700">{{ money(t.agreed_price) }}</b></div>
     </button>
   </div>

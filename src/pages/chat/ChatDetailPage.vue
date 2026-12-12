@@ -1,110 +1,67 @@
 <template>
-  <div
-    class="flex h-screen flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft"
-  >
-    
-<header
-  class="flex items-center gap-3 border-b bg-white px-4 py-3 fixed inset-x-0 top-0 z-40"
->
-  <button
-    @click="router.back()"
-    class="flex-shrink-0"
-  >
-    <ArrowLeft :size="20" />
-  </button>
+  <div class="flex h-screen flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-soft">
 
-  <div
-    class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-800"
-  >
-    {{ conversation?.customer_name?.slice(0, 2) || "CP" }}
-  </div>
+    <header class="flex items-center gap-3 border-b bg-white px-4 py-3 fixed inset-x-0 top-0 z-40">
+      <button @click="router.back()" class="flex-shrink-0">
+        <ArrowLeft :size="20" />
+      </button>
 
-  <div class="min-w-0 flex-1">
-    <div class="truncate text-sm font-bold">
-      {{ conversation?.customer_name || "Percakapan" }}
-    </div>
-    <div class="text-[10px] text-accent-600">
-      Chat pelanggan
-    </div>
-  </div>
+      <div
+        class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
+        {{ conversation?.customer_name?.slice(0, 2) || "CP" }}
+      </div>
 
-  <button
-    @click="offer = true"
-    class="ml-auto flex flex-shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-700"
-  >
-    <FilePlus2 :size="16" />
-    <span>Buat Pekerjaan</span>
-  </button>
-</header>
+      <div class="min-w-0 flex-1">
+        <div class="truncate text-sm font-bold">
+          {{ conversation?.customer_name || "Percakapan" }}
+        </div>
+        <div class="text-[10px] text-accent-600">
+          Chat pelanggan
+        </div>
+      </div>
+
+      <button @click="offer = true"
+        class="ml-auto flex flex-shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-blue-50 px-3 py-2.5 text-xs font-bold text-blue-700">
+        <FilePlus2 :size="16" />
+        <span>Buat Pekerjaan</span>
+      </button>
+    </header>
 
     <div ref="list" class="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3" style="margin-top: 61px;">
-      <div
-        v-for="m in messages"
-        :key="m.id"
-        class="flex"
-        :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'justify-end' : 'justify-start'"
-      >
-        <div
-          class="max-w-[82%] rounded-2xl px-3 py-2 text-sm"
-          :class="
-            m.sender === 'me' || m.sender_id == conversation?.partner_id
-              ? 'rounded-br-sm bg-blue-600 text-white'
-              : 'rounded-bl-sm bg-white text-slate-700 shadow-sm'
-          "
-        >
+      <div v-for="m in messages" :key="m.id" class="flex"
+        :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'justify-end' : 'justify-start'">
+        <div class="max-w-[82%] rounded-2xl px-3 py-2 text-sm" :class="m.sender === 'me' || m.sender_id == conversation?.partner_id
+            ? 'rounded-br-sm bg-blue-600 text-white'
+            : 'rounded-bl-sm bg-white text-slate-700 shadow-sm'
+          ">
           <img :src="m.image_url || m.image" alt="" v-if="m.image_url || m.image">
           <p>{{ m.message }}</p>
-          <p
-            class="mt-1 text-right text-[9px]"
-            :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'text-blue-100' : 'text-slate-400'"
-          >
+          <p class="mt-1 text-right text-[9px]"
+            :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'text-blue-100' : 'text-slate-400'">
             {{ formatDateTime(m.created_at) }}
           </p>
         </div>
       </div>
     </div>
-    <div
-      class="border-t bg-white p-3"
-      v-if="imageName"
-    >
+    <div class="border-t bg-white p-3" v-if="imageName">
       <div class="text-[11px] text-brand-700">
         Lampiran: {{ imageName }}
       </div>
     </div>
-    <form
-      class="flex items-center gap-2 border-t border-slate-100 p-3"
-      @submit.prevent="send"
-    >
-      <label
-          class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-slate-100 text-slate-600"
-        >
-          <Paperclip :size="18" /><input
-            type="file"
-            accept="image/*"
-            class="hidden"
-            @change="pick"
-          /> </label>
-      <input
-        v-model="message"
-        class="field !rounded-full"
-        placeholder="Tulis pesan..."
-        required
-      /><button
-        class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white"
-      >
+    <form class="flex items-center gap-2 border-t border-slate-100 p-3" @submit.prevent="send">
+      <label class="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-slate-100 text-slate-600">
+        <Paperclip :size="18" /><input type="file" accept="image/*" class="hidden" @change="pick" />
+      </label>
+      <input v-model="message" class="field !rounded-full" placeholder="Tulis pesan..." required /><button
+        class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-600 text-white">
         <Send :size="18" />
       </button>
     </form>
   </div>
-  <div
-    v-if="offer"
-    class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 sm:items-center sm:p-4"
-    @click.self="offer = false"
-  >
-    <form
-      class="w-full max-w-lg space-y-3 rounded-t-3xl bg-white p-5 pb-8 sm:rounded-3xl"
-      @submit.prevent="createOffer"
-    >
+  <div v-if="offer" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 sm:items-center sm:p-4"
+    @click.self="offer = false">
+    <form class="w-full max-w-lg space-y-3 rounded-t-3xl bg-white p-5 pb-8 sm:rounded-3xl"
+      @submit.prevent="createOffer">
       <div class="flex justify-between">
         <h3 class="text-lg font-bold">Penawaran Pekerjaan</h3>
         <button type="button" @click="offer = false">
@@ -112,8 +69,7 @@
         </button>
       </div>
       <div>
-        <label class="label">Jasa/Layanan</label
-        ><select v-model="form.service_id" class="field" required>
+        <label class="label">Jasa/Layanan</label><select v-model="form.service_id" class="field" required>
           <option value="">Pilih layanan</option>
           <option v-for="s in services" :key="s.id" :value="s.id">
             {{ s.name }}
@@ -121,46 +77,28 @@
         </select>
       </div>
       <div>
-        <label class="label">Judul Pekerjaan</label
-        ><input v-model="form.title" class="field" required />
+        <label class="label">Judul Pekerjaan</label><input v-model="form.title" class="field" required />
       </div>
       <div>
-        <label class="label">Deskripsi pekerjaan</label
-        ><textarea v-model="form.description" class="field min-h-20" required />
+        <label class="label">Deskripsi pekerjaan</label><textarea v-model="form.description" class="field min-h-20"
+          required />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="label">Tanggal mulai</label
-          ><input
-            v-model="form.started_at"
-            type="date"
-            class="field"
-            required
-          />
+          <label class="label">Tanggal mulai</label><input v-model="form.scheduled_at" type="date" class="field"
+            required />
         </div>
         <div>
-          <label class="label">Estimasi selesai</label
-          ><input
-            v-model="form.expected_completion_at"
-            type="date"
-            class="field"
-            required
-          />
+          <label class="label">Estimasi selesai</label><input v-model="form.expected_completion_at" type="date"
+            class="field" required />
         </div>
       </div>
       <div>
-        <label class="label">Biaya pekerjaan (Rp)</label
-        ><input
-          v-model.number="form.agreed_price"
-          type="number"
-          min="0"
-          class="field"
-          required
-        />
+        <label class="label">Biaya pekerjaan (Rp)</label><input v-model.number="form.agreed_price" type="number" min="0"
+          class="field" required />
       </div>
       <div>
-        <label class="label">Catatan (opsional)</label
-        ><textarea v-model="form.notes" class="field min-h-16" />
+        <label class="label">Catatan (opsional)</label><textarea v-model="form.notes" class="field min-h-16" />
       </div>
       <p v-if="error" class="text-sm text-rose-600">{{ error }}</p>
       <button class="btn-primary" :disabled="saving">
@@ -192,7 +130,7 @@ const route = useRoute(),
 const form = ref({
   service_id: "",
   description: "",
-  started_at: "",
+  scheduled_at: "",
   expected_completion_at: "",
   price: "",
   notes: "",
@@ -248,7 +186,7 @@ async function send() {
   if (list.value) list.value.scrollTop = list.value.scrollHeight;
 }
 async function createOffer() {
-  if (form.value.expected_completion_at < form.value.started_at) {
+  if (form.value.expected_completion_at < form.value.scheduled_at) {
     error.value = "Tanggal selesai tidak boleh sebelum tanggal mulai.";
     return;
   }
