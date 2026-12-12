@@ -8,10 +8,10 @@
     <button v-for="c in items" :key="c.id" @click="$router.push(`/chats/${c.id}`)"
       class="flex w-full items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-soft">
       <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-blue-50 font-bold text-blue-600">
-        {{ c.customer_name?.charAt(0) ?? "C" }}</div>
+        {{ c.other_name?.charAt(0) ?? "C" }}</div>
       <div class="min-w-0 flex-1">
         <div class="flex justify-between gap-2">
-          <p class="truncate text-sm font-bold">{{ c.customer_name ?? "Pelanggan" }}</p><span
+          <p class="truncate text-sm font-bold">{{ c.other_name ?? "Pelanggan" }}</p><span
             class="shrink-0 text-[10px] text-slate-400">{{ c.last_message_at }}</span>
         </div>
         <p class="mt-1 truncate text-xs text-slate-500">{{ c.last_message }}</p>

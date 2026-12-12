@@ -45,9 +45,9 @@
           v-for="c in chats.slice(0, 2)" :key="c.id" @click="$router.push(`/chats/${c.id}`)"
           class="flex w-full items-center gap-3 py-3 text-left">
           <div class="grid h-10 w-10 place-items-center rounded-full bg-blue-50 text-sm font-bold text-blue-600">
-            {{ c.partner_name?.charAt(0) }}</div>
+            {{ c.other_name?.charAt(0) }}</div>
           <div class="min-w-0 flex-1">
-            <p class="text-sm font-semibold">{{ c.partner_name }}</p>
+            <p class="text-sm font-semibold">{{ c.other_name }}</p>
             <p class="truncate text-xs text-slate-500">{{ c.last_message }}</p>
           </div><span v-if="c.unread_count" class="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] text-white">{{
             c.unread_count }}</span>
