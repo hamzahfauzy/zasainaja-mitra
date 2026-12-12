@@ -47,16 +47,17 @@
           <option value="">Pilih layanan</option>
           <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }}</option>
         </select></div>
+      <div><label class="label">Judul Pekerjaan</label><input v-model="form.title" class="field" required /></div>
       <div><label class="label">Deskripsi pekerjaan</label><textarea v-model="form.description" class="field min-h-20"
           required /></div>
       <div class="grid grid-cols-2 gap-2">
-        <div><label class="label">Tanggal mulai</label><input v-model="form.start_date" type="date" class="field"
+        <div><label class="label">Tanggal mulai</label><input v-model="form.started_at" type="date" class="field"
             required /></div>
-        <div><label class="label">Estimasi selesai</label><input v-model="form.estimated_end_date" type="date"
+        <div><label class="label">Estimasi selesai</label><input v-model="form.expected_completion_at" type="date"
             class="field" required /></div>
       </div>
-      <div><label class="label">Biaya pekerjaan (Rp)</label><input v-model.number="form.price" type="number" min="0"
-          class="field" required /></div>
+      <div><label class="label">Biaya pekerjaan (Rp)</label><input v-model.number="form.agreed_price" type="number"
+          min="0" class="field" required /></div>
       <div><label class="label">Catatan (opsional)</label><textarea v-model="form.notes" class="field min-h-16" /></div>
       <p v-if="error" class="text-sm text-rose-600">{{ error }}</p><button class="btn-primary" :disabled="saving">{{
         saving ? 'Mengirim...' : 'Kirim Penawaran ke Pelanggan' }}</button>
@@ -71,9 +72,22 @@ import { useRoute, useRouter } from 'vue-router'
 import { Send, FilePlus2, X, ArrowLeft } from 'lucide-vue-next'
 import { api, unwrap } from '../../services/api'
 const route = useRoute(), router = useRouter(), conversation = ref(null), messages = ref([]), services = ref([]), message = ref(''), list = ref(null), offer = ref(false), saving = ref(false), error = ref('')
-const form = ref({ service_id: '', description: '', start_date: '', estimated_end_date: '', price: '', notes: '' })
+const form = ref({ service_id: '', description: '', started_at: '', expected_completion_at: '', price: '', notes: '' })
 async function load() { try { const r = unwrap(await api.conversation(route.params.id)); conversation.value = r.conversation; messages.value = r.messages || []; services.value = unwrap(await api.services()); await nextTick(); if (list.value) list.value.scrollTop = list.value.scrollHeight } catch (e) { error.value = e.message } }
 async function send() { if (!message.value.trim()) return; const value = message.value; message.value = ''; await api.sendMessage(route.params.id, { message: value }); messages.value.push({ id: Date.now(), sender: 'partner', text: value, time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) }); await nextTick(); if (list.value) list.value.scrollTop = list.value.scrollHeight }
-async function createOffer() { if (form.value.estimated_end_date < form.value.start_date) { error.value = 'Tanggal selesai tidak boleh sebelum tanggal mulai.'; return } saving.value = true; error.value = ''; try { await api.createTask({ ...form.value, conversation_id: Number(route.params.id), price: Number(form.value.price) }); offer.value = false; alert('Penawaran berhasil dikirim. Menunggu persetujuan pelanggan.'); router.push('/tasks') } catch (e) { error.value = e.response?.data?.message || e.message } finally { saving.value = false } }
+async function createOffer() {
+  if (form.value.expected_completion_at < form.value.started_at) {
+    error.value = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+    return
+  }
+  saving.value = true;
+  error.value = '';
+  try {
+    await api.createTask({ ...form.value, conversation_id: Number(route.params.id), agreed_price: Number(form.value.agreed_price), customer_id: conversation.value.customer_id });
+    offer.value = false;
+    alert('Penawaran berhasil dikirim. Menunggu persetujuan pelanggan.');
+    router.push('/tasks')
+  } catch (e) { error.value = e.response?.data?.message || e.message } finally { saving.value = false }
+}
 onMounted(load)
 </script>

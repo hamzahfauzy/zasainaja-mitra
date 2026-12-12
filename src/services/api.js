@@ -336,7 +336,7 @@ export const api = {
   sendMessage: (id, d) => request("POST", `/conversations/${id}`, d),
   tasks: () => request("GET", "/partner/tasks"),
   task: (id) => request("GET", `/partner/tasks/${id}`),
-  createTask: (d) => request("POST", "/partner/tasks", d),
+  createTask: (d) => request("POST", "/partner/tasks/offers", d),
   startTask: (id) => request("POST", `/partner/tasks/${id}/start`),
   requestCompletion: (id) =>
     request("POST", `/partner/tasks/${id}/completion-request`),
