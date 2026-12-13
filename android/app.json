@@ -1,0 +1,35 @@
+
+{
+  "app_name": "ZasainAja Partner",
+  "package_name": "id.zasainaja.partner",
+  "version": "1.0.0",
+  "version_code": 1,
+
+  "orientation": "portrait",
+
+  "app_icon": "icon.png",
+  "splash_logo": "main-logo.png",
+  "splash_background": "#FFFFFF",
+
+  "status_bar_color": "#FFFFFF",
+  "navigation_bar_color": "#FFFFFF",
+  "status_bar_dark_icons": true,
+  "fullscreen": false,
+
+  "webview": {
+    "javascript": true,
+    "dom_storage": true,
+    "file_upload": true,
+    "camera": true,
+    "location": true,
+    "zoom": false
+  },
+
+  "signing": {
+    "enabled": false,
+    "keystore": "release.jks",
+    "alias": "",
+    "store_password_env": "ANDROID_STORE_PASSWORD",
+    "key_password_env": "ANDROID_KEY_PASSWORD"
+  }
+}

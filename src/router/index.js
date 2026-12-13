@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHashHistory, createWebHistory } from "vue-router";
 import { useAuth } from "../stores/auth";
 import AppShell from "../layouts/AppShell.vue";
 import LoginPage from "../pages/auth/LoginPage.vue";
@@ -66,7 +66,7 @@ const routes = [
   { path: "/:pathMatch(.*)*", redirect: "/" },
 ];
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHashHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior: () => ({ top: 0 }),
 });
