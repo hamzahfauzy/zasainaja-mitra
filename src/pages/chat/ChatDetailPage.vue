@@ -111,10 +111,13 @@
   </div>
 </template>
 <script setup>
-import { onMounted, ref, nextTick } from "vue";
+import { onMounted, ref, nextTick, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Send, FilePlus2, X, ArrowLeft, Paperclip } from "lucide-vue-next";
 import { api, unwrap } from "../../services/api";
+import { useAuth } from "../../stores/auth";
+import { useConversationSse } from "../../composable/useConversationSse.js";
+const auth = useAuth()
 const route = useRoute(),
   router = useRouter(),
   conversation = ref(null),
@@ -135,18 +138,71 @@ const form = ref({
   price: "",
   notes: "",
 });
+const latestMessageId = ref(0)
+  const sseUrl = import.meta.env.VITE_SSE_URL
+const {
+    connected,
+    connecting,
+    lastEventId,
+    err,
+    start,
+    stop,
+} = useConversationSse({
+    url: sseUrl,
+
+    // Sesuaikan dengan tempat penyimpanan token aplikasimu
+    getToken: () => auth.state.token,
+
+    // Gunakan cursor global hasil sinkronisasi pesan awal
+    after: 0,
+
+    onMessage(message) {
+        // Hanya tampilkan pesan untuk percakapan aktif
+        if (
+            Number(message.conversation_id) !==
+            Number(route.params.id)
+        ) {
+            return;
+        }
+
+        // Hindari pesan duplikat
+        const exists = messages.value.some(
+            item => Number(item.id) === Number(message.id)
+        );
+
+        if (exists) return;
+
+        messages.value.push(message);
+        list.value.scrollTop = list.value.scrollHeight;
+    },
+
+    onEvent(event) {
+        console.log('SSE Event:', event);
+    },
+});
 async function load() {
   try {
     const r = unwrap(await api.conversation(route.params.id));
     conversation.value = r.conversation;
     messages.value = r.messages || [];
     services.value = unwrap(await api.services());
+    if(messages.value)
+    {
+      // Setelah API selesai memuat pesan awal
+      latestMessageId.value = messages.value.at(-1).id
+      lastEventId.value = latestMessageId.value;
+    }
     await nextTick();
     if (list.value) list.value.scrollTop = list.value.scrollHeight;
+    start()
   } catch (e) {
     error.value = e.message;
   }
 }
+
+onUnmounted(() => {
+    stop();
+});
 
 function formatDateTime(_date) {
   const date = new Date(_date)
@@ -172,16 +228,12 @@ async function send() {
     payload.append("message", value);
     payload.append("image", image.value);
   } else payload = { message: value };
-  await api.sendMessage(route.params.id, payload);
+  const lastResponse = unwrap(await api.sendMessage(route.params.id, payload));
+  latestMessageId.value = lastResponse.id
+  lastEventId.value = latestMessageId.value;
   image.value = null;
   imageName.value = "";
-  messages.value.push({
-    id: Date.now(),
-    sender: "me",
-    message: value,
-    image: image.value,
-    created_at: Date.now(),
-  });
+  await load()
   await nextTick();
   if (list.value) list.value.scrollTop = list.value.scrollHeight;
 }
