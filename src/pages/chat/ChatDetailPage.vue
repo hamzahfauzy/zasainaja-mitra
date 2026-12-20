@@ -58,9 +58,13 @@
       </button>
     </form>
   </div>
-  <div v-if="offer" class="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/40 sm:items-center sm:p-4"
-    @click.self="offer = false">
-    <form class="w-full max-w-lg space-y-3 rounded-t-3xl bg-white p-5 pb-8 sm:rounded-3xl"
+  <div
+    v-if="offer"
+    class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-950/40 sm:items-center sm:p-4"
+    @click.self="offer = false"
+  >
+    <form
+      class="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain space-y-3 bg-white p-5 pb-8"
       @submit.prevent="createOffer">
       <div class="flex justify-between">
         <h3 class="text-lg font-bold">Penawaran Pekerjaan</h3>
