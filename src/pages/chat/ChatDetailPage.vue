@@ -214,13 +214,10 @@ onUnmounted(() => {
 
 function formatDateTime(_date) {
   const date = new Date(_date)
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
-  const day = String(date.getDate()).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-
-  return `${year}-${month}-${day} ${hours}:${minutes}`;
+  return new Intl.DateTimeFormat(navigator.language, {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(date)
 }
 function pick(e) {
   image.value = e.target.files?.[0] || null;
