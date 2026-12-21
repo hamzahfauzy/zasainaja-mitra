@@ -31,15 +31,43 @@
       <div v-for="m in messages" :key="m.id" class="flex"
         :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'justify-end' : 'justify-start'">
         <div class="max-w-[82%] rounded-2xl px-3 py-2 text-sm" :class="m.sender === 'me' || m.sender_id == conversation?.partner_id
-            ? 'rounded-br-sm bg-blue-600 text-white'
-            : 'rounded-bl-sm bg-white text-slate-700 shadow-sm'
+          ? 'rounded-br-sm bg-blue-600 text-white'
+          : 'rounded-bl-sm bg-white text-slate-700 shadow-sm'
           ">
-          <img :src="m.image_url || m.image" alt="" v-if="m.image_url || m.image">
-          <p>{{ m.message }}</p>
-          <p class="mt-1 text-right text-[9px]"
-            :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'text-blue-100' : 'text-slate-400'">
-            {{ formatDateTime(m.created_at) }}
-          </p>
+          <div v-if="m.message_type == 'TASK_OFFER'">
+
+            <div class="p-2 rounded-xl"
+              :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'bg-blue-700' : 'bg-slate-200'">
+              <p class="font-bold">{{ m.message.title }}</p>
+              <div class="flex font-bold justify-between gap-1 flex-1">
+                <p class="text-[10px]">{{ formatDateTime(m.message.scheduled_at) }}</p>
+                <p>-</p>
+                <p class="text-[10px]">{{ formatDateTime(m.message.expected_completion_at) }}</p>
+              </div>
+              <p class="text-[12px] line-clamp-2">{{ m.message.description }}</p>
+              <div class="flex font-bold justify-between gap-1 flex-1 items-center mt-2">
+                <span class="font-bold px-3 py-1 rounded-xl text-xs"
+                  :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'bg-blue-500 text-white' : 'bg-white text-slate-700'">{{
+                    money(m.message.agreed_price) }}</span>
+                <button class="font-bold px-3 py-1 rounded-xl text-xs"
+                  :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'bg-white text-slate-700' : 'bg-blue-500 text-white'">Lihat
+                  Detail</button>
+              </div>
+
+            </div>
+            <p class="mt-1 text-right text-[9px]" :class="'text-slate-400'">
+              {{ formatDateTime(m.created_at) }}
+            </p>
+
+          </div>
+          <div v-else>
+            <img :src="m.image_url || m.image" alt="" v-if="m.image_url || m.image">
+            <p>{{ m.message }}</p>
+            <p class="mt-1 text-right text-[9px]"
+              :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'text-blue-100' : 'text-slate-400'">
+              {{ formatDateTime(m.created_at) }}
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -58,13 +86,10 @@
       </button>
     </form>
   </div>
-  <div
-    v-if="offer"
+  <div v-if="offer"
     class="fixed inset-0 z-50 flex items-end justify-center overflow-hidden bg-slate-950/40 sm:items-center sm:p-4"
-    @click.self="offer = false"
-  >
-    <form
-      class="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain space-y-3 bg-white p-5 pb-8"
+    @click.self="offer = false">
+    <form class="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain space-y-3 bg-white p-5 pb-8"
       @submit.prevent="createOffer">
       <div class="flex justify-between">
         <h3 class="text-lg font-bold">Penawaran Pekerjaan</h3>
@@ -142,55 +167,56 @@ const form = ref({
   price: "",
   notes: "",
 });
+const money = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v || 0)
 const latestMessageId = ref(0)
-  const sseUrl = import.meta.env.VITE_SSE_URL
+const sseUrl = import.meta.env.VITE_SSE_URL
 const {
-    connected,
-    connecting,
-    lastEventId,
-    err,
-    start,
-    stop,
+  connected,
+  connecting,
+  lastEventId,
+  err,
+  start,
+  stop,
 } = useConversationSse({
-    url: sseUrl,
+  url: sseUrl,
 
-    // Sesuaikan dengan tempat penyimpanan token aplikasimu
-    getToken: () => auth.state.token,
+  // Sesuaikan dengan tempat penyimpanan token aplikasimu
+  getToken: () => auth.state.token,
 
-    // Gunakan cursor global hasil sinkronisasi pesan awal
-    after: 0,
+  // Gunakan cursor global hasil sinkronisasi pesan awal
+  after: 0,
 
-    async onMessage(message) {
-        // Hanya tampilkan pesan untuk percakapan aktif
-        if (
-            Number(message.conversation_id) !==
-            Number(route.params.id)
-        ) {
-            return;
-        }
+  async onMessage(message) {
+    // Hanya tampilkan pesan untuk percakapan aktif
+    if (
+      Number(message.conversation_id) !==
+      Number(route.params.id)
+    ) {
+      return;
+    }
 
-        // Hindari pesan duplikat
-        const exists = messages.value.some(
-            item => Number(item.id) === Number(message.id)
-        );
+    // Hindari pesan duplikat
+    const exists = messages.value.some(
+      item => Number(item.id) === Number(message.id)
+    );
 
-        if (exists) return;
+    if (exists) return;
 
-        messages.value.push(message);
-        await nextTick();
+    messages.value.push(message);
+    await nextTick();
 
-        // Scroll ke bawah
-        if (list.value) {
-            list.value.scrollTo({
-                top: list.value.scrollHeight,
-                behavior: "smooth"
-            });
-        }
-    },
+    // Scroll ke bawah
+    if (list.value) {
+      list.value.scrollTo({
+        top: list.value.scrollHeight,
+        behavior: "smooth"
+      });
+    }
+  },
 
-    onEvent(event) {
-        console.log('SSE Event:', event);
-    },
+  onEvent(event) {
+    console.log('SSE Event:', event);
+  },
 });
 async function load() {
   try {
@@ -198,8 +224,7 @@ async function load() {
     conversation.value = r.conversation;
     messages.value = r.messages || [];
     services.value = unwrap(await api.services());
-    if(messages.value)
-    {
+    if (messages.value) {
       // Setelah API selesai memuat pesan awal
       latestMessageId.value = messages.value.at(-1).id
       lastEventId.value = latestMessageId.value;
@@ -213,7 +238,7 @@ async function load() {
 }
 
 onUnmounted(() => {
-    stop();
+  stop();
 });
 
 function formatDateTime(_date) {
