@@ -34,7 +34,7 @@
           ? 'rounded-br-sm bg-blue-600 text-white'
           : 'rounded-bl-sm bg-white text-slate-700 shadow-sm'
           ">
-          <div v-if="m.message_type == 'TASK_OFFER'">
+          <div v-if="m.message_type == 'TASK'">
 
             <div class="p-2 rounded-xl"
               :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'bg-blue-700' : 'bg-slate-200'">
@@ -49,7 +49,8 @@
                 <span class="font-bold px-3 py-1 rounded-xl text-xs"
                   :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'bg-blue-500 text-white' : 'bg-white text-slate-700'">{{
                     money(m.message.agreed_price) }}</span>
-                <button class="font-bold px-3 py-1 rounded-xl text-xs"
+                <button @click="() => router.push('/tasks/' + m.message.task_id)"
+                  class="font-bold px-3 py-1 rounded-xl text-xs"
                   :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'bg-white text-slate-700' : 'bg-blue-500 text-white'">Lihat
                   Detail</button>
               </div>
@@ -61,8 +62,9 @@
 
           </div>
           <div v-else>
-            <img :src="m.image_url || m.image" alt="" v-if="m.image_url || m.image">
-            <p>{{ m.message }}</p>
+            <img class="max-h-60 rounded-xl object-cover" :src="m.image_url || m.image" alt=""
+              v-if="m.image_url || m.image">
+            <p>{{ m.message.text }}</p>
             <p class="mt-1 text-right text-[9px]"
               :class="m.sender === 'me' || m.sender_id == conversation?.partner_id ? 'text-blue-100' : 'text-slate-400'">
               {{ formatDateTime(m.created_at) }}
@@ -91,8 +93,11 @@
     @click.self="offer = false">
     <form class="w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain space-y-3 bg-white p-5 pb-8"
       @submit.prevent="createOffer">
-      <div class="flex justify-between">
+      <div class="flex justify-between gap-3">
         <h3 class="text-lg font-bold">Penawaran Pekerjaan</h3>
+        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm" :disabled="saving">
+          {{ saving ? "Mengirim..." : "Kirim" }}
+        </button>
         <button type="button" @click="offer = false">
           <X />
         </button>
@@ -130,9 +135,6 @@
         <label class="label">Catatan (opsional)</label><textarea v-model="form.notes" class="field min-h-16" />
       </div>
       <p v-if="error" class="text-sm text-rose-600">{{ error }}</p>
-      <button class="btn-primary" :disabled="saving">
-        {{ saving ? "Mengirim..." : "Kirim Penawaran ke Pelanggan" }}
-      </button>
       <p class="text-center text-[10px] text-slate-400">
         Pekerjaan baru disepakati setelah pelanggan menyetujui penawaran.
       </p>
@@ -140,7 +142,7 @@
   </div>
 </template>
 <script setup>
-import { onMounted, ref, nextTick, onUnmounted } from "vue";
+import { onMounted, ref, nextTick, onUnmounted, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Send, FilePlus2, X, ArrowLeft, Paperclip } from "lucide-vue-next";
 import { api, unwrap } from "../../services/api";
@@ -164,7 +166,7 @@ const form = ref({
   description: "",
   scheduled_at: "",
   expected_completion_at: "",
-  price: "",
+  agreed_price: "",
   notes: "",
 });
 const money = v => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v || 0)
@@ -202,6 +204,8 @@ const {
 
     if (exists) return;
 
+    message.message = JSON.parse(message.message)
+
     messages.value.push(message);
     await nextTick();
 
@@ -222,7 +226,7 @@ async function load() {
   try {
     const r = unwrap(await api.conversation(route.params.id));
     conversation.value = r.conversation;
-    messages.value = r.messages || [];
+    messages.value = r.messages.map(m => ({ ...m, message: JSON.parse(m.message) })) || [];
     services.value = unwrap(await api.services());
     if (messages.value) {
       // Setelah API selesai memuat pesan awal
@@ -287,7 +291,15 @@ async function createOffer() {
     });
     offer.value = false;
     alert("Penawaran berhasil dikirim. Menunggu persetujuan pelanggan.");
-    router.push("/tasks");
+    form.value = {
+      service_id: "",
+      description: "",
+      scheduled_at: "",
+      expected_completion_at: "",
+      agreed_price: "",
+      notes: "",
+    };
+    // router.push("/tasks");
   } catch (e) {
     error.value = e.response?.data?.message || e.message;
   } finally {
