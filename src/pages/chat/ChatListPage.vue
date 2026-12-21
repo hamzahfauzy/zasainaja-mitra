@@ -14,7 +14,7 @@
           <p class="truncate text-sm font-bold">{{ c.other_name ?? "Pelanggan" }}</p><span
             class="shrink-0 text-[10px] text-slate-400">{{ c.last_message_at }}</span>
         </div>
-        <p class="mt-1 truncate text-xs text-slate-500">{{ c.last_message }}</p>
+        <p class="mt-1 truncate text-xs text-slate-500">{{ lastMessage(c) }}</p>
       </div><span v-if="c.unread_count"
         class="grid h-5 min-w-5 place-items-center rounded-full bg-blue-600 px-1 text-[10px] text-white">{{
           c.unread_count }}</span>
@@ -26,4 +26,13 @@ import { onMounted, ref } from 'vue'
 import { api, unwrap } from '../../services/api'
 const items = ref([])
 onMounted(async () => { try { items.value = unwrap(await api.conversations()) } catch (e) { } })
+
+const lastMessage = (c) => {
+  try {
+    const message = JSON.parse(c.last_message)
+    return message.message_type === 'TASK' ? "[Pekerjaan] " + message.title : message.text
+  } catch {
+    return ''
+  }
+}
 </script>
