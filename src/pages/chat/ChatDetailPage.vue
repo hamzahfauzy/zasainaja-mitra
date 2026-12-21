@@ -226,7 +226,7 @@ async function load() {
     services.value = unwrap(await api.services());
     if (messages.value) {
       // Setelah API selesai memuat pesan awal
-      latestMessageId.value = messages.value.at(-1).id
+      latestMessageId.value = messages.value.length ? messages.value.at(-1).id : 0
       lastEventId.value = latestMessageId.value;
     }
     await nextTick();
