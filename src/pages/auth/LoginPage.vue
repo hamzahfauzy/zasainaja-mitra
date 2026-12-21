@@ -21,11 +21,16 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuth } from '../../stores/auth'
+import { api } from '../../services/api'
 const phone = ref(''), password = ref(''), error = ref(''), loading = ref(false)
 const router = useRouter(), auth = useAuth(), demoMode = auth.demoMode
 async function submit() {
   error.value = ''; loading.value = true
-  try { await auth.login(phone.value, password.value); router.replace('/') }
+  try { 
+    const token = window.NativeApp?.getFcmToken?.() || ''
+    await auth.login(phone.value, password.value); 
+    await api.updateFcmToken({token, app_type: 'customer'})
+    router.replace('/') }
   catch (e) { error.value = e.response?.data?.message || e.message || 'Login gagal.' }
   finally { loading.value = false }
 }

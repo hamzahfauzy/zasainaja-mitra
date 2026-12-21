@@ -7,8 +7,8 @@
 
   "orientation": "portrait",
 
-  "app_icon": "icon.png",
-  "splash_logo": "main-logo.png",
+  "app_icon": "mitra_icon.png",
+  "splash_logo": "splash.png",
   "splash_background": "#FFFFFF",
 
   "status_bar_color": "#FFFFFF",

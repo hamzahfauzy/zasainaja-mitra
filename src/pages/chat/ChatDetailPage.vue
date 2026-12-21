@@ -95,12 +95,14 @@
       @submit.prevent="createOffer">
       <div class="flex justify-between gap-3">
         <h3 class="text-lg font-bold">Penawaran Pekerjaan</h3>
-        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm" :disabled="saving">
-          {{ saving ? "Mengirim..." : "Kirim" }}
-        </button>
-        <button type="button" @click="offer = false">
-          <X />
-        </button>
+        <div class="flex gap-3">
+          <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm" :disabled="saving">
+            {{ saving ? "Mengirim..." : "Kirim" }}
+          </button>
+          <button type="button" @click="offer = false">
+            <X />
+          </button>
+        </div>
       </div>
       <div>
         <label class="label">Jasa/Layanan</label><select v-model="form.service_id" class="field" required>

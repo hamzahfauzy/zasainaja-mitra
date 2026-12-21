@@ -321,6 +321,7 @@ async function request(method, url, data) {
 }
 export const api = {
   login: (d) => request("POST", "/login", d),
+  updateFcmToken: (d) => request("POST", "/register-fcm-token", d),
   logout: () => request("POST", "/logout"),
   dashboard: () => request("GET", "/partner/dashboard"),
   categories: () => request("GET", "/service-categories"),
