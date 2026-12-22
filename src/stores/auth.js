@@ -8,7 +8,7 @@ const state = reactive({
 export function useAuth() {
   const isLoggedIn = computed(() => !!state.token)
   async function login(phone, password) {
-    const result = await api.login({ phone, password })
+    const result = await api.login({ phone, password, app: 'partner' })
     const payload = result.data || result
     const status = payload.partner?.approval_status || payload.user?.approval_status || 'approved'
     if (status !== 'approved') throw new Error(status === 'pending' ? 'Pendaftaran Anda masih menunggu persetujuan admin.' : 'Akun mitra belum dapat digunakan.')
