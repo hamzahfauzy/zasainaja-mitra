@@ -25,6 +25,8 @@
     "zoom": false
   },
 
+  "google_service" : "google-services-debug.json",
+
   "signing": {
     "enabled": false,
     "keystore": "release.jks",
