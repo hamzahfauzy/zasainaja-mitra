@@ -6,11 +6,15 @@
         <img v-else src="../assets/icon.png" alt="zasainaja.id logo" class="grid h-9 w-9 place-items-center">
         <div><p class="text-sm font-bold text-slate-900">{{ title || 'ZasainAja Partner' }}</p><p v-if="subtitle" class="text-[11px] text-slate-500">{{ subtitle }}</p></div>
       </div>
-      <button v-if="!back" @click="$router.push('/notifications')" class="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100"><Bell :size="20"/><span class="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white"></span></button>
+      <button v-if="!back" @click="$router.push('/notifications')" class="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100">
+        <Bell :size="20"/>
+        <span v-if="badge.state.notifications" class="absolute text-[10px] right-0 top-0 flex h-2 w-2 p-2 items-center justify-center rounded-full bg-red-500 text-white">{{badge.state.notifications}}</span>
+      </button>
     </div>
   </header>
 </template>
 <script setup>
 import { Bell, ChevronLeft } from 'lucide-vue-next'
+import { badge } from '../stores/badge';
 defineProps({ title: String, subtitle: String, back: Boolean })
 </script>

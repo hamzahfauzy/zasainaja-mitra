@@ -48,7 +48,7 @@
             {{ c.other_name?.charAt(0) }}</div>
           <div class="min-w-0 flex-1">
             <p class="text-sm font-semibold">{{ c.other_name }}</p>
-            <p class="truncate text-xs text-slate-500">{{ c.last_message }}</p>
+            <p class="truncate text-xs text-slate-500">{{lastMessage(c) }}</p>
           </div><span v-if="c.unread_count" class="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] text-white">{{
             c.unread_count }}</span>
         </button></div>
@@ -65,5 +65,13 @@ import { useAuth } from '../../stores/auth'
 import StatCard from '../../components/StatCard.vue'
 const router = useRouter(), auth = useAuth(), stats = ref({}), chats = ref([])
 const menus = [{ label: 'Profil', to: '/profile', icon: UserRound }, { label: 'Layanan', to: '/services', icon: BriefcaseBusiness }, { label: 'Portofolio', to: '/portfolios', icon: Images }, { label: 'Ulasan', to: '/reviews', icon: Star }]
+const lastMessage = (c) => {
+  try {
+    const message = JSON.parse(c.last_message)
+    return c.last_message_type === 'TASK' ? "[Pekerjaan] " + message.title : message.text
+  } catch {
+    return ''
+  }
+}
 onMounted(async () => { try { stats.value = unwrap(await api.dashboard()).summary; chats.value = unwrap(await api.conversations()) } catch (e) { } })
 </script>
