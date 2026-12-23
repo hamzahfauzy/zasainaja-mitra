@@ -29,7 +29,7 @@ async function submit() {
   try { 
     const token = window.NativeApp?.getFcmToken?.() || ''
     await auth.login(phone.value, password.value); 
-    await api.updateFcmToken({token, app_type: 'customer'})
+    // await api.updateFcmToken({token, app_type: 'partner'})
     router.replace('/') }
   catch (e) { error.value = e.response?.data?.message || e.message || 'Login gagal.' }
   finally { loading.value = false }
